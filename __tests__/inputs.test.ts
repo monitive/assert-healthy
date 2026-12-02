@@ -122,6 +122,7 @@ describe('readInputs api-key', () => {
   ])('rejects %s', (apiKey) => {
     process.env['INPUT_API-KEY'] = apiKey;
     expect(() => readInputs()).toThrow(InputError);
-    expect(() => readInputs()).toThrow(/mk_live_/);
+    expect(() => readInputs()).toThrow(/"mk_live_"/);
+    expect(() => readInputs()).toThrow(/"mk_test_"/);
   });
 });
