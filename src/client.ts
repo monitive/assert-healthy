@@ -2,7 +2,7 @@ import { HttpClient, HttpClientResponse } from '@actions/http-client';
 import { BearerCredentialHandler } from '@actions/http-client/lib/auth.js';
 import type { MonitorStatus } from './policy.js';
 
-export const API_BASE_URL = 'https://api.uptimemonitoring.com';
+export const API_BASE_URL = 'https://api.monitive.com';
 export const USER_AGENT = 'uptimemonitoring-assert-healthy';
 
 const KNOWN_STATUSES: readonly string[] = ['up', 'down', 'unknown', 'flapping'];

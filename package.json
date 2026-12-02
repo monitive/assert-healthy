@@ -1,12 +1,12 @@
 {
   "name": "assert-healthy",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
-  "description": "GitHub Action that asserts uptimemonitoring.com monitors are healthy.",
-  "homepage": "https://github.com/uptimemonitoring/assert-healthy",
-  "bugs": "https://github.com/uptimemonitoring/assert-healthy/issues",
+  "description": "GitHub Action that asserts Monitive monitors are healthy.",
+  "homepage": "https://github.com/monitive/assert-healthy",
+  "bugs": "https://github.com/monitive/assert-healthy/issues",
   "license": "MIT",
-  "author": "uptimemonitoring.com",
+  "author": "Monitive",
   "type": "module",
   "engines": {
     "node": ">=20 <21"

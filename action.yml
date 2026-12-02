@@ -1,13 +1,13 @@
 name: 'Assert Healthy'
-description: 'Assert that one or more uptimemonitoring.com monitors are healthy. Fails the workflow step on any unhealthy monitor.'
-author: 'uptimemonitoring.com'
+description: 'Assert that one or more Monitive monitors are healthy. Fails the workflow step on any unhealthy monitor.'
+author: 'Monitive'
 branding:
   icon: 'check-circle'
   color: 'green'
 
 inputs:
   api-key:
-    description: 'uptimemonitoring.com API key (umk_live_* or umk_test_*). Pass via a secret.'
+    description: 'Monitive API key (`mk_live_*` or `mk_test_*`; legacy `umk_live_*`/`umk_test_*` also accepted). Pass via a secret.'
     required: true
   monitor-ids:
     description: 'Monitor IDs to assert healthy. Comma- or newline-separated. Each ID is checked independently; the step fails if any is unhealthy.'

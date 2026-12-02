@@ -1,5 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { parseBoolean, parseMonitorIds, parsePositiveSeconds, InputError } from '../src/inputs.js';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  parseBoolean,
+  parseMonitorIds,
+  parsePositiveSeconds,
+  readInputs,
+  InputError,
+} from '../src/inputs.js';
 
 describe('parseMonitorIds', () => {
   it('accepts a single id', () => {
@@ -83,5 +89,40 @@ describe('parsePositiveSeconds', () => {
   it('caps at 600 seconds', () => {
     expect(parsePositiveSeconds('600', 'x')).toBe(600_000);
     expect(() => parsePositiveSeconds('601', 'x')).toThrow(InputError);
+  });
+});
+
+describe('readInputs api-key', () => {
+  let originalEnv: NodeJS.ProcessEnv;
+
+  beforeEach(() => {
+    originalEnv = { ...process.env };
+    process.env['INPUT_MONITOR-IDS'] = '1';
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
+  it.each(['mk_live_abc123', 'mk_test_abc123', 'umk_live_abc123', 'umk_test_abc123'])(
+    'accepts %s unchanged',
+    (apiKey) => {
+      process.env['INPUT_API-KEY'] = apiKey;
+      expect(readInputs().apiKey).toBe(apiKey);
+    },
+  );
+
+  it.each([
+    'ak_live_abc',
+    'mk_prod_abc',
+    'xmk_live_abc',
+    'MK_LIVE_abc',
+    'mk_live_',
+    'mk_live_ab-c',
+  ])('rejects %s', (apiKey) => {
+    process.env['INPUT_API-KEY'] = apiKey;
+    expect(() => readInputs()).toThrow(InputError);
+    expect(() => readInputs()).toThrow(/"mk_live_"/);
+    expect(() => readInputs()).toThrow(/"mk_test_"/);
   });
 });
