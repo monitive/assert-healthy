@@ -1,11 +1,11 @@
 # assert-healthy
 
-A GitHub Action that asserts one or more [uptimemonitoring.com](https://uptimemonitoring.com) monitors are healthy. Drop it into a workflow to gate a deploy, a canary, or any pipeline step on real-world reachability.
+A GitHub Action that asserts one or more [monitive.com](https://monitive.com) monitors are healthy. Drop it into a workflow to gate a deploy, a canary, or any pipeline step on real-world reachability.
 
 ```yaml
-- uses: uptimemonitoring/assert-healthy@v1
+- uses: monitive/assert-healthy@v1
   with:
-    api-key: ${{ secrets.UPTIMEMONITORING_API_KEY }}
+    api-key: ${{ secrets.MONITIVE_API_KEY }}
     monitor-ids: ${{ vars.MONITOR_ID }}
 ```
 
@@ -27,7 +27,7 @@ For each monitor ID in the input list the action calls `POST /api/v1/monitors/{i
 
 | Name                          | Required | Default | Description                                                                                                       |
 | ----------------------------- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
-| `api-key`                     | yes      | —       | An `umk_live_…` or `umk_test_…` API key. Pass it via a secret. The action calls `core.setSecret` to scrub it from logs. |
+| `api-key`                     | yes      | —       | An `mk_live_…` or `mk_test_…` API key (legacy `umk_live_…`/`umk_test_…` keys are also accepted). Pass it via a secret. The action calls `core.setSecret` to scrub it from logs. |
 | `monitor-ids`                 | yes      | —       | One or more monitor IDs, comma- or newline-separated. Whitespace is ignored. Duplicates are de-duped.            |
 | `strict-flapping`             | no       | `true`  | When `true`, a monitor in `flapping` state fails the step. Set to `false` to treat `flapping` as healthy.        |
 | `unknown-retry-delay-seconds` | no       | `10`    | Brand-new or just-restarted monitors can sit in `unknown` for a few seconds. The action retries once after this delay on the cached-state fallback path; if still `unknown`, it fails. Max 600. |
@@ -62,9 +62,9 @@ For each monitor ID in the input list the action calls `POST /api/v1/monitors/{i
 ## Multi-monitor
 
 ```yaml
-- uses: uptimemonitoring/assert-healthy@v1
+- uses: monitive/assert-healthy@v1
   with:
-    api-key: ${{ secrets.UPTIMEMONITORING_API_KEY }}
+    api-key: ${{ secrets.MONITIVE_API_KEY }}
     monitor-ids: |
       111
       222
@@ -94,7 +94,7 @@ When 1.x.y ships, the moving `v1` ref is force-updated to point at the new tag.
 
 ## Privacy
 
-The action only contacts `https://api.uptimemonitoring.com`. It does not phone home, collect telemetry, or write outside the runner.
+The action only contacts `https://api.monitive.com`. It does not phone home, collect telemetry, or write outside the runner.
 
 ## License
 

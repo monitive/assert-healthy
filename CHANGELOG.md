@@ -2,6 +2,16 @@
 
 All notable changes to `assert-healthy` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.0 — Monitive API host and mk_ keys
+
+### Changed
+
+- API host is now `api.monitive.com`. The old `api.uptimemonitoring.com` host stops serving on 2027-01-31.
+
+### Added
+
+- `mk_live_`/`mk_test_` API keys are now accepted. Legacy `umk_live_`/`umk_test_` keys continue to work.
+
 ## 1.0.1 — Force-fresh probe by default
 
 Shipped as a patch bump (not 2.0.0) because the action has no external consumers yet, so the default-behavior change can roll forward via the floating `@v1` tag without breaking anyone. Future contract changes after consumers adopt will follow semver strictly.
