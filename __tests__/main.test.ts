@@ -469,7 +469,7 @@ describe('evaluateMonitor (force-fresh /test)', () => {
 // ─── run() ───────────────────────────────────────────────────────────────────
 
 describe('run (multi-monitor fan-out)', () => {
-  const apiKey = 'umk_test_abcdef0123456789';
+  const apiKey = 'mk_test_abcdef0123456789';
   let originalEnv: NodeJS.ProcessEnv;
   let setFailed: ReturnType<typeof vi.spyOn>;
   let setOutput: ReturnType<typeof vi.spyOn>;

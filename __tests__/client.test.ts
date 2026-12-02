@@ -110,19 +110,19 @@ describe('createFetcher.getMonitor', () => {
       ),
     );
     const { createFetcher, USER_AGENT } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.getMonitor(42);
     expect(result.kind).toBe('ok');
-    expect(state.lastUrl).toBe('https://api.uptimemonitoring.com/api/v1/monitors/42');
+    expect(state.lastUrl).toBe('https://api.monitive.com/api/v1/monitors/42');
     expect(state.lastHeaders?.['accept']).toBe('application/json');
     expect(state.lastHeaders?.['user-agent']).toBe(USER_AGENT);
-    expect(state.lastAuthHeader).toBe('Bearer umk_live_X');
+    expect(state.lastAuthHeader).toBe('Bearer mk_live_X');
   });
 
   it('returns http_error on 4xx with body', async () => {
     state.getMock.mockResolvedValue(makeMockResponse('{"error":"unauthorized"}', 401));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X', retryOn5xx: false });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X', retryOn5xx: false });
     const result = await fetcher.getMonitor(1);
     expect(result).toEqual({
       kind: 'http_error',
@@ -134,7 +134,7 @@ describe('createFetcher.getMonitor', () => {
   it('returns transport_error when get throws', async () => {
     state.getMock.mockRejectedValue(new Error('ECONNRESET'));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X', retryOn5xx: false });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X', retryOn5xx: false });
     const result = await fetcher.getMonitor(1);
     expect(result).toEqual({ kind: 'transport_error', message: 'ECONNRESET' });
   });
@@ -142,7 +142,7 @@ describe('createFetcher.getMonitor', () => {
   it('returns protocol_error on invalid JSON (server reachable, body unusable)', async () => {
     state.getMock.mockResolvedValue(makeMockResponse('not json', 200));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X', retryOn5xx: false });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X', retryOn5xx: false });
     const result = await fetcher.getMonitor(1);
     expect(result.kind).toBe('protocol_error');
   });
@@ -150,7 +150,7 @@ describe('createFetcher.getMonitor', () => {
   it('returns protocol_error when state.status missing', async () => {
     state.getMock.mockResolvedValue(makeMockResponse(JSON.stringify({ monitor: { id: 1 } }), 200));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X', retryOn5xx: false });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X', retryOn5xx: false });
     const result = await fetcher.getMonitor(1);
     expect(result.kind).toBe('protocol_error');
   });
@@ -166,7 +166,7 @@ describe('createFetcher.getMonitor', () => {
       ),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X', retryOn5xx: false });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X', retryOn5xx: false });
     const result = await fetcher.getMonitor(1);
     expect(result.kind).toBe('protocol_error');
     if (result.kind === 'protocol_error') {
@@ -185,7 +185,7 @@ describe('createFetcher.getMonitor', () => {
       ),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X', retryOn5xx: false });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X', retryOn5xx: false });
     const result = await fetcher.getMonitor(1);
     expect(result.kind).toBe('protocol_error');
     if (result.kind === 'protocol_error') {
@@ -204,7 +204,7 @@ describe('createFetcher.getMonitor', () => {
       ),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X', retryOn5xx: false });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X', retryOn5xx: false });
     const result = await fetcher.getMonitor(1);
     expect(result.kind).toBe('protocol_error');
     if (result.kind === 'protocol_error') {
@@ -223,7 +223,7 @@ describe('createFetcher.getMonitor', () => {
       ),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X', retryOn5xx: false });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X', retryOn5xx: false });
     const result = await fetcher.getMonitor(1);
     expect(result.kind).toBe('protocol_error');
     if (result.kind === 'protocol_error') {
@@ -237,7 +237,7 @@ describe('createFetcher.getMonitor', () => {
       readBody: () => Promise.reject(new Error('socket hang up')),
     });
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X', retryOn5xx: false });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X', retryOn5xx: false });
     const result = await fetcher.getMonitor(1);
     expect(result.kind).toBe('transport_error');
     if (result.kind === 'transport_error') {
@@ -258,7 +258,7 @@ describe('createFetcher.getMonitor', () => {
         ),
       );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.getMonitor(1);
     expect(result.kind).toBe('ok');
     expect(state.getMock).toHaveBeenCalledTimes(2);
@@ -275,7 +275,7 @@ describe('createFetcher.getMonitor', () => {
       ),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.getMonitor(1);
     expect(result.kind).toBe('ok');
     expect(state.getMock).toHaveBeenCalledTimes(2);
@@ -286,7 +286,7 @@ describe('createFetcher.getMonitor', () => {
       .mockResolvedValueOnce(makeMockResponse('{"error":"boom"}', 503))
       .mockRejectedValueOnce(new Error('ECONNRESET'));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.getMonitor(1);
     expect(result).toEqual({
       kind: 'http_error',
@@ -299,7 +299,7 @@ describe('createFetcher.getMonitor', () => {
   it('does not retry on 4xx', async () => {
     state.getMock.mockResolvedValue(makeMockResponse('{"error":"unauthorized"}', 401));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.getMonitor(1);
     expect(result.kind).toBe('http_error');
     expect(state.getMock).toHaveBeenCalledTimes(1);
@@ -308,7 +308,7 @@ describe('createFetcher.getMonitor', () => {
   it('with retryOn5xx=false does not retry 5xx', async () => {
     state.getMock.mockResolvedValue(makeMockResponse('boom', 503));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X', retryOn5xx: false });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X', retryOn5xx: false });
     const result = await fetcher.getMonitor(1);
     expect(result.kind).toBe('http_error');
     expect(state.getMock).toHaveBeenCalledTimes(1);
@@ -326,7 +326,7 @@ describe('createFetcher.getMonitor', () => {
     );
     const { createFetcher } = await import('../src/client.js');
     const fetcher = createFetcher({
-      apiKey: 'umk_live_X',
+      apiKey: 'mk_live_X',
       baseUrl: 'https://example.test///',
       retryOn5xx: false,
     });
@@ -362,14 +362,14 @@ describe('createFetcher.testMonitor', () => {
       makeMockResponse(JSON.stringify({ state: 'up', region: 'EU-W' }), 200),
     );
     const { createFetcher, USER_AGENT } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(42);
     expect(result.kind).toBe('ok');
-    expect(state.lastUrl).toBe('https://api.uptimemonitoring.com/api/v1/monitors/42/test');
+    expect(state.lastUrl).toBe('https://api.monitive.com/api/v1/monitors/42/test');
     expect(state.lastBody).toBe('');
     expect(state.lastHeaders?.['accept']).toBe('application/json');
     expect(state.lastHeaders?.['user-agent']).toBe(USER_AGENT);
-    expect(state.lastAuthHeader).toBe('Bearer umk_live_X');
+    expect(state.lastAuthHeader).toBe('Bearer mk_live_X');
   });
 
   it('200 with state:up and region → ok with probe.state and probe.region', async () => {
@@ -377,7 +377,7 @@ describe('createFetcher.testMonitor', () => {
       makeMockResponse(JSON.stringify({ state: 'up', region: 'EU-W' }), 200),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('ok');
     if (result.kind === 'ok') {
@@ -391,7 +391,7 @@ describe('createFetcher.testMonitor', () => {
       makeMockResponse(JSON.stringify({ state: 'down', status_code: 500, error: '5xx' }), 200),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('ok');
     if (result.kind === 'ok') {
@@ -404,7 +404,7 @@ describe('createFetcher.testMonitor', () => {
   it('200 with invalid JSON → protocol_error', async () => {
     state.postMock.mockResolvedValue(makeMockResponse('not json', 200));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('protocol_error');
   });
@@ -412,7 +412,7 @@ describe('createFetcher.testMonitor', () => {
   it('200 missing state field → protocol_error', async () => {
     state.postMock.mockResolvedValue(makeMockResponse(JSON.stringify({ region: 'EU' }), 200));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('protocol_error');
     if (result.kind === 'protocol_error') {
@@ -423,7 +423,7 @@ describe('createFetcher.testMonitor', () => {
   it('200 with unknown state value (e.g. paused) → protocol_error', async () => {
     state.postMock.mockResolvedValue(makeMockResponse(JSON.stringify({ state: 'paused' }), 200));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('protocol_error');
     if (result.kind === 'protocol_error') {
@@ -436,7 +436,7 @@ describe('createFetcher.testMonitor', () => {
       makeMockResponse('too many tests for this monitor; retry in 7s', 429, { 'retry-after': '7' }),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('rate_limited');
     if (result.kind === 'rate_limited') {
@@ -450,7 +450,7 @@ describe('createFetcher.testMonitor', () => {
       makeMockResponse('domain rate limit exceeded; retry in 3s', 429, { 'retry-after': '3' }),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('rate_limited');
     if (result.kind === 'rate_limited') {
@@ -463,7 +463,7 @@ describe('createFetcher.testMonitor', () => {
       makeMockResponse('account rate limit exceeded; retry in 5s', 429),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('rate_limited');
     if (result.kind === 'rate_limited') {
@@ -479,7 +479,7 @@ describe('createFetcher.testMonitor', () => {
       }),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('kill_switch');
     if (result.kind === 'kill_switch') {
@@ -492,7 +492,7 @@ describe('createFetcher.testMonitor', () => {
       makeMockResponse('{"error":"checker returned no result"}', 500),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('http_error');
     if (result.kind === 'http_error') {
@@ -505,7 +505,7 @@ describe('createFetcher.testMonitor', () => {
       makeMockResponse("monitor type 'tcp' is not yet supported by the test endpoint", 400),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('unsupported');
   });
@@ -513,7 +513,7 @@ describe('createFetcher.testMonitor', () => {
   it('400 with unrecognised body → http_error (not silently unsupported)', async () => {
     state.postMock.mockResolvedValue(makeMockResponse('some other error', 400));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('http_error');
     if (result.kind === 'http_error') {
@@ -524,7 +524,7 @@ describe('createFetcher.testMonitor', () => {
   it.each([401, 403, 404, 500, 502])('%i → http_error with correct status', async (status) => {
     state.postMock.mockResolvedValue(makeMockResponse(`{"error":"err ${status}"}`, status));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('http_error');
     if (result.kind === 'http_error') {
@@ -535,7 +535,7 @@ describe('createFetcher.testMonitor', () => {
   it('transport error (post rejects) → transport_error', async () => {
     state.postMock.mockRejectedValue(new Error('ECONNREFUSED'));
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('transport_error');
     if (result.kind === 'transport_error') {
@@ -553,7 +553,7 @@ describe('createFetcher.testMonitor', () => {
         }),
       );
       const { createFetcher } = await import('../src/client.js');
-      const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+      const fetcher = createFetcher({ apiKey: 'mk_live_X' });
       const result = await fetcher.testMonitor(1);
       expect(result.kind).toBe('rate_limited');
       if (result.kind === 'rate_limited') {
@@ -570,7 +570,7 @@ describe('createFetcher.testMonitor', () => {
       makeMockResponse('{"error":"kill_switch_active","retry_after":45}', 503),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('kill_switch');
     if (result.kind === 'kill_switch') {
@@ -585,7 +585,7 @@ describe('createFetcher.testMonitor', () => {
       }),
     );
     const { createFetcher } = await import('../src/client.js');
-    const fetcher = createFetcher({ apiKey: 'umk_live_X' });
+    const fetcher = createFetcher({ apiKey: 'mk_live_X' });
     const result = await fetcher.testMonitor(1);
     expect(result.kind).toBe('kill_switch');
     if (result.kind === 'kill_switch') {

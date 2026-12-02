@@ -14,7 +14,7 @@ export class InputError extends Error {
   }
 }
 
-const API_KEY_PATTERN = /^umk_(live|test)_[A-Za-z0-9]+$/;
+const API_KEY_PATTERN = /^(mk|umk)_(live|test)_[A-Za-z0-9]+$/;
 
 export function parseMonitorIds(raw: string): number[] {
   const tokens = raw
@@ -68,7 +68,9 @@ export function readInputs(): ActionInputs {
     throw new InputError('api-key is required');
   }
   if (!API_KEY_PATTERN.test(apiKey)) {
-    throw new InputError('api-key must match the pattern "umk_live_<token>" or "umk_test_<token>"');
+    throw new InputError(
+      'api-key must start with "mk_live_" or "mk_test_" (legacy "umk_live_"/"umk_test_" keys are also accepted)',
+    );
   }
   core.setSecret(apiKey);
 
