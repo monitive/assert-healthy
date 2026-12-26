@@ -404,6 +404,25 @@ describe('evaluateMonitor (force-fresh /test)', () => {
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('5xx after retry'));
   });
 
+  it('302 from /test → not retried as 5xx, falls back to cached GET as a protocol error', async () => {
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const { fetcher, testCalls, getCalls } = makeFetcherWithTest({
+      test: { 1: [{ kind: 'http_error', status: 302, body: '' }] },
+      get: { 1: [ok(detail('up'))] },
+    });
+    const out = await evaluateMonitor(
+      1,
+      { fetcher, sleep },
+      { strictFlapping: true, unknownRetryDelayMs: 0 },
+    );
+    expect(testCalls).toEqual([1]);
+    expect(sleep).not.toHaveBeenCalled();
+    expect(getCalls).toEqual([1]);
+    expect(out.detail).toMatch(/^\(fallback\)/);
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('unexpected HTTP 302'));
+    expect(warnSpy).not.toHaveBeenCalledWith(expect.stringContaining('5xx'));
+  });
+
   it('401 from /test → auth_error outcome, no GET fallback', async () => {
     const { fetcher, getCalls } = makeFetcherWithTest({
       test: { 1: [{ kind: 'http_error', status: 401, body: '{"error":"unauthorized"}' }] },
@@ -561,15 +580,94 @@ describe('run (multi-monitor fan-out)', () => {
     expect(process.exitCode).not.toBe(3);
   });
 
-  it('all transport errors → exit code 3', async () => {
+  it('transport error on both /test and cached GET for every monitor → exit code 3', async () => {
     process.env['INPUT_MONITOR-IDS'] = '1,2';
     process.env['INPUT_UNKNOWN-RETRY-DELAY-SECONDS'] = '0';
-    const { fetcher } = makeFetcher({
-      1: [{ kind: 'transport_error', message: 'ECONNRESET' }],
-      2: [{ kind: 'transport_error', message: 'ETIMEDOUT' }],
+    const { fetcher } = makeFetcherWithTest({
+      test: {
+        1: [{ kind: 'transport_error', message: 'ECONNRESET' }],
+        2: [{ kind: 'transport_error', message: 'ETIMEDOUT' }],
+      },
+      get: {
+        1: [{ kind: 'transport_error', message: 'ECONNRESET' }],
+        2: [{ kind: 'transport_error', message: 'ETIMEDOUT' }],
+      },
     });
     await run({ fetcher, sleep: vi.fn() });
     expect(process.exitCode).toBe(3);
+  });
+
+  it.each([
+    ['500 after retry', [{ kind: 'http_error', status: 500, body: '' }] as TestResult[]],
+    [
+      '429 after retries',
+      [{ kind: 'rate_limited', retryAfterSec: null, source: 'unknown' }] as TestResult[],
+    ],
+    ['unsupported', [{ kind: 'unsupported', message: '' }] as TestResult[]],
+    ['protocol error', [{ kind: 'protocol_error', message: 'bad body' }] as TestResult[]],
+  ])(
+    '/test reachable (%s) but cached GET transport-fails → exit 1, not 3',
+    async (_label, testResults) => {
+      process.env['INPUT_MONITOR-IDS'] = '1';
+      process.env['INPUT_UNKNOWN-RETRY-DELAY-SECONDS'] = '0';
+      const { fetcher } = makeFetcherWithTest({
+        test: { 1: testResults },
+        get: { 1: [{ kind: 'transport_error', message: 'ECONNRESET' }] },
+      });
+      await run({ fetcher, sleep: vi.fn().mockResolvedValue(undefined) });
+      expect(setFailed).toHaveBeenCalled();
+      expect(process.exitCode).toBe(0); // core.setFailed is mocked, so no exit 1 is set; 2 and 3 are the codes under test
+    },
+  );
+
+  it('/test transport error on one monitor, reachable-but-failed on another → exit 1, not 3', async () => {
+    process.env['INPUT_MONITOR-IDS'] = '1,2';
+    process.env['INPUT_UNKNOWN-RETRY-DELAY-SECONDS'] = '0';
+    const { fetcher } = makeFetcherWithTest({
+      test: {
+        1: [{ kind: 'transport_error', message: 'ECONNRESET' }],
+        2: [{ kind: 'unsupported', message: '' }],
+      },
+      get: {
+        1: [{ kind: 'transport_error', message: 'ECONNRESET' }],
+        2: [{ kind: 'transport_error', message: 'ECONNRESET' }],
+      },
+    });
+    await run({ fetcher, sleep: vi.fn() });
+    expect(setFailed).toHaveBeenCalled();
+    expect(process.exitCode).toBe(0); // core.setFailed is mocked, so no exit 1 is set; 2 and 3 are the codes under test
+  });
+
+  it('one healthy + one auth error from /test → exit 2 (every unhealthy monitor is an auth error)', async () => {
+    process.env['INPUT_MONITOR-IDS'] = '1,2';
+    process.env['INPUT_UNKNOWN-RETRY-DELAY-SECONDS'] = '0';
+    const { fetcher } = makeFetcherWithTest({
+      test: {
+        1: [{ kind: 'ok', probe: { state: 'up', region: 'EU', statusCode: 200, errorText: null } }],
+        2: [{ kind: 'http_error', status: 403, body: '' }],
+      },
+      get: {},
+    });
+    await run({ fetcher, sleep: vi.fn() });
+    expect(process.exitCode).toBe(2);
+    expect(setOutput).toHaveBeenCalledWith('unhealthy-ids', '2');
+  });
+
+  it('one auth error + one down monitor → exit 1, not 2', async () => {
+    process.env['INPUT_MONITOR-IDS'] = '1,2';
+    process.env['INPUT_UNKNOWN-RETRY-DELAY-SECONDS'] = '0';
+    const { fetcher } = makeFetcherWithTest({
+      test: {
+        1: [{ kind: 'http_error', status: 401, body: '' }],
+        2: [
+          { kind: 'ok', probe: { state: 'down', region: 'EU', statusCode: 500, errorText: null } },
+        ],
+      },
+      get: {},
+    });
+    await run({ fetcher, sleep: vi.fn() });
+    expect(setFailed).toHaveBeenCalled();
+    expect(process.exitCode).toBe(0); // core.setFailed is mocked, so no exit 1 is set; 2 and 3 are the codes under test
   });
 
   it('one healthy + one transport error does NOT collapse to exit 3', async () => {

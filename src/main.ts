@@ -26,7 +26,21 @@ export interface MonitorOutcome {
   lastCheckAt: string | null;
   region: string | null;
   detail: string;
+  /**
+   * Set only when the cached-GET fallback produced this outcome. Records why
+   * the force-fresh /test call gave no verdict, so the exit-code classifier can
+   * tell "both endpoints failed at the transport layer" (exit 3) from "/test
+   * was reachable but unusable, then the cached GET failed" (exit 1).
+   */
+  freshFailure?: FreshFailure;
 }
+
+export type FreshFailure =
+  | 'transport_error'
+  | 'protocol_error'
+  | 'unsupported'
+  | 'rate_limited'
+  | 'server_error';
 
 export interface RunDeps {
   fetcher: Fetcher;
@@ -45,7 +59,7 @@ class KillSwitchError extends Error {
 // Internal discriminated union for the single-shot result of one /test call.
 type FreshProbeStep =
   | { tag: 'outcome'; outcome: MonitorOutcome }
-  | { tag: 'fallback' }
+  | { tag: 'fallback'; cause: FreshFailure }
   | { tag: 'rate_limited'; retryAfterSec: number | null; source: 'monitor' | 'domain' | 'unknown' }
   | { tag: 'server_error' };
 
@@ -80,7 +94,7 @@ async function freshProbe(
       core.warning(
         `monitor ${id}: /test endpoint does not support this monitor type — falling back to cached state`,
       );
-      return { tag: 'fallback' };
+      return { tag: 'fallback', cause: 'unsupported' };
     case 'http_error': {
       const { status, body } = result;
       if (status === 401 || status === 403 || status === 404) {
@@ -111,19 +125,28 @@ async function freshProbe(
           },
         };
       }
-      // 5xx: retry once, then fall through to cached GET.
-      return { tag: 'server_error' };
+      if (status >= 500 && status < 600) {
+        // 5xx: retry once, then fall through to cached GET.
+        return { tag: 'server_error' };
+      }
+      // Anything else (3xx with redirects disabled, 1xx, or a status outside
+      // 100-599) is not a documented /test response. Retrying will not help, so
+      // treat it as a protocol error: no retry, fall back to cached state.
+      core.warning(
+        `monitor ${id}: /test protocol error (unexpected HTTP ${status}) — falling back to cached state`,
+      );
+      return { tag: 'fallback', cause: 'protocol_error' };
     }
     case 'transport_error':
       core.warning(
         `monitor ${id}: /test transport error (${result.message}) — falling back to cached state`,
       );
-      return { tag: 'fallback' };
+      return { tag: 'fallback', cause: 'transport_error' };
     case 'protocol_error':
       core.warning(
         `monitor ${id}: /test protocol error (${result.message}) — falling back to cached state`,
       );
-      return { tag: 'fallback' };
+      return { tag: 'fallback', cause: 'protocol_error' };
   }
 }
 
@@ -131,7 +154,7 @@ async function freshProbeWithRetry(
   id: number,
   deps: RunDeps,
   opts: { strictFlapping: boolean; unknownRetryDelayMs: number },
-): Promise<MonitorOutcome | null> {
+): Promise<MonitorOutcome | { fallback: FreshFailure }> {
   const MAX_429_RETRIES = 3;
   const BACKOFF_429_MS = [1000, 3000, 5000];
   const MAX_SLEEP_MS = 300_000;
@@ -148,7 +171,7 @@ async function freshProbeWithRetry(
     }
 
     if (step.tag === 'fallback') {
-      return null;
+      return { fallback: step.cause };
     }
 
     if (step.tag === 'rate_limited') {
@@ -157,7 +180,7 @@ async function freshProbeWithRetry(
         core.warning(
           `force-fresh /test rate-limited after ${MAX_429_RETRIES} retries — falling back to cached state for monitor ${id}`,
         );
-        return null;
+        return { fallback: 'rate_limited' };
       }
       const planned = BACKOFF_429_MS[attempts429] ?? BACKOFF_429_MS[BACKOFF_429_MS.length - 1];
       const sleepMs = Math.min(Math.max((step.retryAfterSec ?? 0) * 1000, planned), MAX_SLEEP_MS);
@@ -170,7 +193,7 @@ async function freshProbeWithRetry(
     if (step.tag === 'server_error') {
       if (attempts5xx >= 1) {
         core.warning(`monitor ${id}: /test 5xx after retry — falling back to cached state`);
-        return null;
+        return { fallback: 'server_error' };
       }
       core.info(`monitor ${id}: /test 5xx, retrying after 2s`);
       await deps.sleep(2000);
@@ -214,11 +237,11 @@ export async function evaluateMonitor(
   opts: { strictFlapping: boolean; unknownRetryDelayMs: number },
 ): Promise<MonitorOutcome> {
   const fresh = await freshProbeWithRetry(id, deps, opts);
-  if (fresh !== null) {
+  if (!('fallback' in fresh)) {
     return fresh;
   }
   const cached = await evaluateMonitorCached(id, deps, opts);
-  return { ...cached, detail: `(fallback) ${cached.detail}` };
+  return { ...cached, detail: `(fallback) ${cached.detail}`, freshFailure: fresh.fallback };
 }
 
 function outcomeFromDetail(
@@ -389,7 +412,11 @@ export async function run(depsOverride?: Partial<RunDeps>): Promise<void> {
     });
     const transportOnly = outcomes.every((o) => {
       const { outcome } = o;
-      return outcome.kind === 'unhealthy' && outcome.reason === 'transport_error';
+      return (
+        outcome.kind === 'unhealthy' &&
+        outcome.reason === 'transport_error' &&
+        o.freshFailure === 'transport_error'
+      );
     });
     const summaryLine = `${unhealthy.length} of ${outcomes.length} monitor${outcomes.length === 1 ? '' : 's'} unhealthy.`;
     core.setFailed(summaryLine);

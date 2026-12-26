@@ -8,6 +8,12 @@ All notable changes to `assert-healthy` are documented here. The format follows 
 
 - The action runs on Node.js 24 (`runs.using: 'node24'`). Node.js 20 is removed from GitHub-hosted runners.
 
+### Fixed
+
+- A `/test` response that is not a 2xx, 4xx, or 5xx (for example a 3xx, because redirects are disabled) is no longer retried as a 5xx. It is a protocol error and falls back to cached state without a retry.
+- Exit code 3 now requires a transport error on both `/test` and the cached `GET`. When `/test` was reachable but gave no verdict and the cached `GET` then failed at the transport layer, the run exits 1.
+- README: exit code 2 applies when every unhealthy monitor failed with a `/test` 401, 403, or 404, even if other monitors were healthy.
+
 ## 1.1.0 — Monitive API host and mk_ keys
 
 ### Changed
