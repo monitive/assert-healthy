@@ -30,5 +30,5 @@ outputs:
     description: 'Comma-separated IDs of monitors with a confirmed `down` verdict from the API. A subset of `unhealthy-ids` that excludes API errors and transport failures, so callers can distinguish "monitor is genuinely down" from "we could not get a verdict".'
 
 runs:
-  using: 'node20'
+  using: 'node24'
   main: 'dist/index.js'
