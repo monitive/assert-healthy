@@ -2,6 +2,12 @@
 
 All notable changes to `assert-healthy` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- The action runs on Node.js 24 (`runs.using: 'node24'`). Node.js 20 is removed from GitHub-hosted runners.
+
 ## 1.1.0 — Monitive API host and mk_ keys
 
 ### Changed

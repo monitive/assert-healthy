@@ -9,7 +9,7 @@
   "author": "Monitive",
   "type": "module",
   "engines": {
-    "node": ">=20 <21"
+    "node": ">=24 <25"
   },
   "scripts": {
     "build": "ncc build src/entrypoint.ts -o dist --source-map --license licenses.txt --minify",
@@ -26,7 +26,7 @@
     "@actions/http-client": "2.2.3"
   },
   "devDependencies": {
-    "@types/node": "20.17.10",
+    "@types/node": "24.19.5",
     "@typescript-eslint/eslint-plugin": "8.18.1",
     "@typescript-eslint/parser": "8.18.1",
     "@vercel/ncc": "0.38.3",
