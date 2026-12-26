@@ -55,8 +55,8 @@ For each monitor ID in the input list the action calls `POST /api/v1/monitors/{i
 | ---- | --------------------------------------------------------------------------- |
 | 0    | All monitors healthy.                                                       |
 | 1    | At least one monitor is unhealthy (the normal "deploy is bad" signal).      |
-| 2    | Input error — missing or malformed `api-key` / `monitor-ids` / etc. Also set when every monitor's `/test` call returns 401/403/404 (auth or configuration error). |
-| 3    | Every monitor was unreachable — transport error on both `/test` and the cached-state fallback `GET`. The action could not get a verdict and is intentionally distinguishable from a down monitor. |
+| 2    | Input error — missing or malformed `api-key` / `monitor-ids` / etc. Also set when every unhealthy monitor failed because its `/test` call returned 401, 403, or 404 (auth or configuration error). Healthy monitors in the same run don't prevent exit 2; one unhealthy monitor for any other reason (for example `down`) gives exit 1. |
+| 3    | Every monitor was unreachable — transport error on both `/test` and the cached-state fallback `GET`. If `/test` got any response (for example a 5xx, a 429, or an unsupported-monitor reply) and only the cached `GET` then failed at the transport layer, the exit code is 1. The action could not get a verdict and is intentionally distinguishable from a down monitor. |
 | 4    | Kill switch active upstream (operator-initiated dispatch pause). Retry after the upstream window passes (default 60s). |
 
 ## Multi-monitor
